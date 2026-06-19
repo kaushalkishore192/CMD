@@ -35,33 +35,40 @@ fun AppNav() {
     val navController = rememberNavController()
     NavHost(navController, startDestination = "list") {
         composable("list") {
-            UserListScreen(
-                users = DataObject.userList.toMutableList(),
-                onUserClick = { user ->
-                    navController.navigate("detail/${user.userId}")
+            PwdListScreen(
+                pwds = DataObject.pwdList.toMutableList(),
+                onPwdClick = { pwd ->
+                    navController.navigate("detail/${pwd.id}")
                 }
             )
         }
-        composable("detail/{userId}") { backStackEntry ->
-            val userId = backStackEntry.arguments?.getString("userId")?.toIntOrNull()
-            val user = DataObject.userList.find { it.userId == userId }
-            user?.let {
-                UserDetailScreen(it, navController)
+        composable("detail/{id}") { backStackEntry ->
+            val id = backStackEntry.arguments?.getString("id")?.toIntOrNull()
+            val pwd = DataObject.pwdList.find { it.id == id }
+            pwd?.let {
+                PwdDetailScreen(it, navController)
             }
         }
     }
 }
 
 @Composable
-fun UserListScreen(users: List<ModelObject>, onUserClick: (ModelObject) -> Unit) {
+fun PwdListScreen(pwds: List<ModelObject>, onPwdClick: (ModelObject) -> Unit) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
-        items(users) { user ->
+        items(pwds) { pwd ->
             Text(
-                text = "${user.userId}: ${user.username}",
+                text = "${pwd.username}",
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onUserClick(user) }   // 👈 clickable logic here
-                    .padding(16.dp)
+                    .clickable { onPwdClick(pwd) }   // 👈 clickable logic here
+                    .padding(top=16.dp, start = 15.dp)
+            )
+            Text(
+                text = "${pwd.userpwd}",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onPwdClick(pwd) }   // 👈 clickable logic here
+                    .padding(top=2.dp, bottom = 16.dp, start = 15.dp)
             )
         }
     }
@@ -69,8 +76,8 @@ fun UserListScreen(users: List<ModelObject>, onUserClick: (ModelObject) -> Unit)
 
 
 @Composable
-fun UserDetailScreen(user: ModelObject, navController: androidx.navigation.NavController) {
-    var editableName by remember { mutableStateOf(user.username) }
+fun PwdDetailScreen(pwd: ModelObject, navController: androidx.navigation.NavController) {
+    var editableName by remember { mutableStateOf(pwd.username) }
     var isEditing by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
@@ -82,17 +89,17 @@ fun UserDetailScreen(user: ModelObject, navController: androidx.navigation.NavCo
             )
             Button(onClick = {
                 // Save changes
-                val index = DataObject.userList.indexOfFirst { it.userId == user.userId }
+                val index = DataObject.pwdList.indexOfFirst { it.id == pwd.id }
                 if (index != -1) {
-                    DataObject.userList[index] = user.copy(username = editableName)
+                    DataObject.pwdList[index] = pwd.copy(username = editableName)
                 }
                 isEditing = false
             }) {
                 Text("Save")
             }
         } else {
-            Text(text = "User ID: ${user.userId}")
-            Text(text = "Username: ${user.username}")
+            Text(text = "Pwd ID: ${pwd.id}")
+            Text(text = "Username: ${pwd.username}")
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -103,7 +110,7 @@ fun UserDetailScreen(user: ModelObject, navController: androidx.navigation.NavCo
             }
             Spacer(modifier = Modifier.width(8.dp))
             Button(onClick = {
-                DataObject.userList.removeAll  { it.userId == user.userId }
+                DataObject.pwdList.removeAll  { it.id == pwd.id }
                 navController.popBackStack() // go back to list
             }) {
                 Text("Delete")
